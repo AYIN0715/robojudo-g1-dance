@@ -1,19 +1,33 @@
-# Unitree G1 舞蹈 · RoboJuDo 仿真部署
+# Unitree G1 Dance in MuJoCo
 
-这个项目在 MuJoCo 中运行一套 Unitree G1 29 自由度舞蹈策略。启动后，机器人先由 locomotion 策略保持站立五秒，再通过 RoboJuDo 的插值过渡切换到 BeyondMimic。舞蹈结束后，部署流程自动切回 locomotion。
+This project runs a BeyondMimic dance policy for the 29-DoF Unitree G1 in MuJoCo using RoboJuDo. The locomotion policy holds the robot in a standing posture for five simulated seconds. RoboJuDo then blends into the dance policy and automatically switches back to locomotion when the motion finishes.
 
-## 仿真视频
+## Simulation demo
 
-[观看或下载完整 MuJoCo 录像](mujoco-demo.mp4)。时长 70 秒，按仿真时间播放。约 00:05 开始从站立向舞蹈过渡，约 01:06 切回 locomotion，片尾保留了恢复站立的过程。
+[Watch or download the 70-second MuJoCo recording](mujoco-demo.mp4). The transition into the dance starts at **00:05**. The controller switches back to locomotion at approximately **01:06**, and the video shows the return to standing.
 
-## 复现
+## Reproduce the demo
 
-[下载部署包](deployment-kit.zip)。解压后参照其中的 `README.md`。部署包包含本项目的 RoboJuDo 配置补丁、MuJoCo 启动脚本、训练后的 ONNX 策略、参考动作 NPZ 和上游许可。从对应版本的 RoboJuDo 获取机器人模型及 locomotion 策略。
+[Download the deployment kit](deployment-kit.zip) and extract it. It contains the trained ONNX policy, the reference motion in NPZ format, a RoboJuDo configuration patch, and a MuJoCo launcher. The ONNX model includes the reference motion used during playback. The robot model and the locomotion policy come from the upstream RoboJuDo checkout.
 
-验证环境为 Python 3.11、MuJoCo 3.14.0、ONNX Runtime 1.30.0，使用 CPU 推理。这份演示记录的是 Sim2Sim。
+From the extracted `deployment-kit` directory, run the following commands in an active Python 3.11 environment:
 
-## 项目来源
+```bash
+KIT="$PWD"
+git clone https://github.com/HansZ8/RoboJuDo.git
+cd RoboJuDo
+git checkout 70144b3ca9e1707d1cfeb2b80104c9b86bbde945
+python -m pip install -e .
+python submodule_install.py mujoco_viewer
+git apply "$KIT/robojudo-dance.patch"
+cp "$KIT/g1_dance_v1_30000.onnx" assets/models/g1/beyondmimic/
+python "$KIT/run_sim_deployment.py"
+```
 
-部署框架来自 HansZ8 等贡献者的 RoboJuDo。本项目在其 `70144b3` 提交上增加 G1 舞蹈配置和自动切换启动流程。部署包保留上游 CC BY 4.0 许可。 [RoboJuDo](https://github.com/HansZ8/RoboJuDo) · [上游许可](https://github.com/HansZ8/RoboJuDo/blob/release/LICENSE)
+The complete sequence was verified in MuJoCo 3.14.0 with Python 3.11 and ONNX Runtime 1.30.0 using CPU inference. This release covers simulation playback.
 
-舞蹈策略使用 BeyondMimic 训练，通过 ONNX 在 RoboJuDo 中运行。 [BeyondMimic 论文](https://arxiv.org/abs/2508.08241)
+## Credits
+
+The project extends RoboJuDo by HansZ8 and contributors with a G1 dance configuration and an automated policy transition. The deployment kit includes the upstream CC BY 4.0 notice for the RoboJuDo configuration. [RoboJuDo](https://github.com/HansZ8/RoboJuDo), [upstream license](https://github.com/HansZ8/RoboJuDo/blob/release/LICENSE)
+
+The dance policy was trained using BeyondMimic. [BeyondMimic paper](https://arxiv.org/abs/2508.08241)
