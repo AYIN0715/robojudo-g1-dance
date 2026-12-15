@@ -1,0 +1,18 @@
+{
+  "archive": "deployment-kit.zip",
+  "archive_sha256": "840245b00765c40a432c486d357c43eda76cbfd1a3b48b68a248f590e625ca71",
+  "files": [
+    {
+      "member": "deployment-kit/g1_dance_v1.npz",
+      "path": "artifacts/g1_dance_v1.npz",
+      "sha256": "542aa48389097a6dcae58a1464cdb55a23da52112d69e4c7d9697f3170d1a24b",
+      "size_bytes": 5288194
+    },
+    {
+      "member": "deployment-kit/g1_dance_v1_30000.onnx",
+      "path": "artifacts/g1_dance_v1_30000.onnx",
+      "sha256": "8879a28446f02a1c7babbbb09cea9af9c01cbcbda7b41176f4cfa58a9ac561a0",
+      "size_bytes": 3839968
+    }
+  ]
+}

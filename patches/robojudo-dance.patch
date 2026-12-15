@@ -1,0 +1,43 @@
+diff --git a/robojudo/config/g1/g1_loco_mimic_cfg.py b/robojudo/config/g1/g1_loco_mimic_cfg.py
+index 6390979..2000779 100644
+--- a/robojudo/config/g1/g1_loco_mimic_cfg.py
++++ b/robojudo/config/g1/g1_loco_mimic_cfg.py
+@@ -242,3 +242,38 @@ class g1_locomimic_asap_full(G1RlLocoMimicPipelineCfg):
+                     motion_length_s=motion_length_s,
+                 )
+             )
++
++@cfg_registry.register
++class g1_locomimic_dance(G1RlLocoMimicPipelineCfg):
++    """
++    Stable locomotion/standing -> custom BeyondMimic dance.
++    """
++
++    robot: str = "g1"
++
++    env: G1MujocoEnvCfg = G1MujocoEnvCfg()
++
++    ctrl: list[KeyboardCtrlCfg | JoystickCtrlCfg] = [
++        KeyboardCtrlCfg(
++            triggers={
++                "i": "[SIM_REBORN]",
++                "o": "[SHUTDOWN]",
++                "]": "[POLICY_LOCO]",
++                "[": "[POLICY_MIMIC]",
++            }
++        ),
++    ]
++
++    # 前5秒负责稳定站立的闭环 locomotion policy
++    loco_policy: G1AmoPolicyCfg = G1AmoPolicyCfg()
++
++    # 只放你的舞蹈
++    mimic_policies: list[G1BeyondMimicPolicyCfg] = [
++        G1BeyondMimicPolicyCfg(
++            policy_name="g1_dance_v1_30000",
++            without_state_estimator=False,
++            use_modelmeta_config=True,
++            use_motion_from_model=True,
++            max_timestep=2950,
++        ),
++    ]
